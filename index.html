@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🚀 Project Builder</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #333;
+    }
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 400px;
+    }
+    h1 { margin-bottom: 1rem; color: #6a11cb; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+    button {
+      padding: 10px 20px;
+      background: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:disabled { background: #999; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: #1b5ed7; }
+    #status { margin-top: 1rem; font-size: 0.95rem; }
+    #downloadBtn {
+      display: none;
+      margin-top: 1rem;
+      padding: 10px 20px;
+      background: #28a745;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    #downloadBtn:hover { background: #218838; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 Project Builder</h1>
+    <form id="build-form">
+      <input id="description" type="text" placeholder="Enter project description" required />
+      <button id="buildBtn" type="submit">Build</button>
+    </form>
+    <p id="status"></p>
+    <a id="downloadBtn">⬇️ Download Project</a>
+  </div>
+
+ <script>
+const form = document.getElementById("build-form");
+const input = document.getElementById("description");
+const buildBtn = document.getElementById("buildBtn");
+const status = document.getElementById("status");
+const downloadBtn = document.getElementById("downloadBtn");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  input.disabled = true;
+  buildBtn.disabled = true;
+  status.textContent = "⏳ Processing... please wait";
+  downloadBtn.style.display = "none";
+
+  try {
+    const response = await fetch("http://localhost:3000/build", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ description: input.value }),
+    });
+
+    if (!response.ok) throw new Error("Server error");
+
+    const data = await response.json();
+
+    // Show download button
+    downloadBtn.style.display = "inline-block";
+    downloadBtn.href = data.downloadUrl;
+    downloadBtn.download = "project.zip";
+    status.textContent = "✅ File ready for download";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "❌ Failed to fetch file from backend";
+  } finally {
+    input.disabled = false;
+    buildBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
